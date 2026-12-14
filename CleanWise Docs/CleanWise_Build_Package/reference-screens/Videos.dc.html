@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Large videos</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:#1D5FD1;text-decoration:none}a:hover{color:#174EAD}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F2F2F7; position: relative; overflow: hidden; color: #1C1C1E">
+<div style="padding: 54px 16px 0; display: flex; flex-direction: column">
+<div style="display: flex; justify-content: space-between; align-items: center; height: 44px">
+<a href="Home.dc.html" style="display: flex; align-items: center; gap: 4px; font-size: 17px; height: 44px"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="#1D5FD1" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2L2 10l8 8"></path></svg>Cleanup</a>
+<a href="Review.dc.html" style="font-size: 17px; font-weight: 600">Review (23)</a>
+</div>
+<h1 style="margin: 4px 0 0; font-size: 28px; line-height: 34px; font-weight: 700">Large videos</h1>
+<div style="font-size: 15px; color: #5B5B62; margin-top: 2px">Biggest first · sizes are estimates</div>
+<div style="background: #FFFFFF; border-radius: 16px; margin-top: 16px; padding: 0 14px">
+<sc-for list="{{ vids }}" as="v" hint-placeholder-count="6">
+<button onClick="{{ v.pick }}" aria-label="{{ v.label }}" style="width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 0; border: 0; border-bottom: 1px solid #E3E3E8; background: none; text-align: left; font-family: inherit; color: #1C1C1E; cursor: pointer">
+<span style="flex: none; position: relative; width: 72px; height: 54px; border-radius: 8px; background: {{ v.color }}; display: block">
+<span style="position: absolute; right: 4px; bottom: 4px; font-size: 11px; font-weight: 600; color: #FFFFFF; background: rgba(0,0,0,0.6); padding: 1px 5px; border-radius: 5px">{{ v.dur }}</span>
+</span>
+<span style="flex: 1; display: block">
+<span style="display: block; font-size: 16px; font-weight: 600">{{ v.size }}</span>
+<span style="display: flex; align-items: center; gap: 6px; font-size: 13px; color: #5B5B62; margin-top: 2px">{{ v.meta }}<sc-if value="{{ v.cloud }}" hint-placeholder-val="{{ false }}"><span style="display: inline-flex; align-items: center; gap: 3px; color: #1D5FD1"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1D5FD1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9.5 4.3 4.3 0 0 0 7 18z"></path></svg>In iCloud</span></sc-if></span>
+</span>
+<span style="{{ v.check }}"><sc-if value="{{ v.on }}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 12 12" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6.2l2.3 2.3 4.7-5"></path></svg></sc-if></span>
+</button>
+</sc-for>
+</div>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; background: #FFFFFF; border-top: 1px solid #E3E3E8; padding: 12px 16px 30px; display: flex; gap: 10px">
+<a href="Triage.dc.html" style="flex: none; display: flex; align-items: center; justify-content: center; height: 50px; padding: 0 16px; border-radius: 14px; background: #E8EFFC; font-size: 16px; font-weight: 600">Swipe</a>
+<button style="flex: 1; height: 50px; border-radius: 14px; border: 0; background: {{ markBg }}; color: #FFFFFF; font-size: 16px; font-weight: 600">{{ markLabel }}</button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { on: { 1: true } }; }
+  renderVals() {
+    const rows = [
+      { mb: 612, dur: '3:24', meta: 'Jul 4 · 4K', cloud: true, color: '#6F8FA8' },
+      { mb: 455, dur: '2:31', meta: 'Aug 19 · 4K', cloud: false, color: '#8E9C7C' },
+      { mb: 380, dur: '6:20', meta: 'Oct 2 · 1080p', cloud: false, color: '#A08C76' },
+      { mb: 290, dur: '1:42', meta: 'Sep 14 · 4K', cloud: true, color: '#7F7AA0' },
+      { mb: 214, dur: '3:34', meta: 'Nov 9 · 1080p', cloud: false, color: '#6E9A9F' },
+      { mb: 170, dur: '1:00', meta: 'Jun 30 · 4K', cloud: false, color: '#9E7F88' },
+      { mb: 132, dur: '2:12', meta: 'May 21 · 1080p', cloud: true, color: '#7D93A6' }
+    ];
+    const on = this.state.on;
+    const vids = rows.map((r, k) => {
+      const sel = !!on[k];
+      return {
+        ...r, on: sel,
+        size: 'About ' + r.mb + ' MB',
+        label: 'Video, about ' + r.mb + ' MB, ' + r.dur + (sel ? ', selected' : ''),
+        check: 'flex: none; width: 26px; height: 26px; border-radius: 13px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; ' + (sel ? 'background: #B4440E; border: 0' : 'background: #FFFFFF; border: 2px solid #A1A1A8'),
+        pick: () => this.setState({ on: { ...this.state.on, [k]: !sel } })
+      };
+    });
+    const picked = rows.filter((_, k) => on[k]);
+    const total = picked.reduce((s, r) => s + r.mb, 0);
+    return {
+      vids,
+      markLabel: picked.length ? 'Mark ' + picked.length + ' · about ' + total + ' MB' : 'Select videos',
+      markBg: picked.length ? '#B4440E' : '#636366'
+    };
+  }
+}
+</script>
+</body>
+</html>

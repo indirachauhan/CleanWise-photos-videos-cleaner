@@ -1,0 +1,1 @@
+using all the above info, generate the document, that I can provide to claude in xcode and that can build complete app for me.. 

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Similar group detail</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:#1D5FD1;text-decoration:none}a:hover{color:#174EAD}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F2F2F7; padding: 54px 16px 30px; display: flex; flex-direction: column; color: #1C1C1E">
+<div style="display: flex; justify-content: space-between; align-items: center; height: 44px">
+<a href="Similar.dc.html" style="display: flex; align-items: center; gap: 4px; font-size: 17px; height: 44px"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="#1D5FD1" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2L2 10l8 8"></path></svg>Similar</a>
+<button onClick="{{ undo }}" style="border: 0; background: none; color: {{ undoColor }}; font-size: 17px; height: 44px; padding: 0">Undo</button>
+</div>
+<div style="font-size: 17px; font-weight: 600; margin-top: 2px">6 photos · Today, 9:41 AM</div>
+<div style="font-size: 13px; color: #5B5B62; margin-top: 2px">{{ summary }}</div>
+<div style="position: relative; margin-top: 12px; height: 340px; border-radius: 16px; background: {{ cur.color }}; overflow: hidden">
+<svg width="100%" height="100%" viewBox="0 0 358 380" preserveAspectRatio="none" aria-hidden="true"><path d="M0 300 L90 210 L160 270 L250 170 L358 280 L358 380 L0 380 Z" fill="#FFFFFF" fill-opacity="0.25"></path><circle cx="270" cy="90" r="34" fill="#FFFFFF" fill-opacity="0.35"></circle></svg>
+<span style="position: absolute; left: 12px; top: 12px; height: 30px; padding: 0 12px; border-radius: 15px; background: {{ cur.tagBg }}; color: #FFFFFF; font-size: 14px; font-weight: 600; display: flex; align-items: center">{{ cur.tag }}</span>
+<sc-if value="{{ cur.fav }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; right: 12px; top: 12px; height: 30px; padding: 0 10px; border-radius: 15px; background: rgba(0,0,0,0.55); color: #FFFFFF; font-size: 13px; display: flex; align-items: center; gap: 4px"><svg width="14" height="14" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="M12 21s-7-4.4-9.3-9C1 8.5 3.2 5 6.6 5c2 0 3.4 1.1 5.4 3 2-1.9 3.4-3 5.4-3C20.8 5 23 8.5 21.3 12 19 16.6 12 21 12 21z"></path></svg>Favorite</span></sc-if>
+<span style="position: absolute; left: 12px; bottom: 12px; color: #FFFFFF; font-size: 13px; background: rgba(0,0,0,0.55); padding: 4px 10px; border-radius: 10px">{{ cur.meta }}</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin-top: 12px">
+<sc-for list="{{ photos }}" as="p" hint-placeholder-count="6">
+<button onClick="{{ p.show }}" aria-label="{{ p.label }}" style="{{ p.style }}">
+<span style="position: absolute; right: 3px; bottom: 3px; width: 18px; height: 18px; border-radius: 9px; background: {{ p.dot }}; border: 2px solid #FFFFFF; box-sizing: border-box"></span>
+</button>
+</sc-for>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 14px">
+<button onClick="{{ keepCur }}" style="height: 48px; border-radius: 14px; border: 2px solid #1D5FD1; background: {{ keepBg }}; color: {{ keepFg }}; font-size: 16px; font-weight: 600">Keep</button>
+<button onClick="{{ removeCur }}" style="height: 48px; border-radius: 14px; border: 2px solid #B4440E; background: {{ remBg }}; color: {{ remFg }}; font-size: 16px; font-weight: 600">Remove</button>
+</div>
+<button onClick="{{ keepOne }}" style="margin-top: 10px; height: 48px; border-radius: 14px; border: 0; background: #E8EFFC; color: #1D5FD1; font-size: 16px; font-weight: 600">Keep this one, mark the rest</button>
+<div style="flex: 1"></div>
+<a href="Similar.dc.html" style="display: flex; height: 50px; border-radius: 14px; background: #1D5FD1; color: #FFFFFF; font-size: 17px; font-weight: 600; align-items: center; justify-content: center">Done</a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { i: 0, d: ['keep', 'remove', 'remove', null, null, null], hist: [] };
+  }
+  set(next) { this.setState({ d: next, hist: [...this.state.hist, this.state.d] }); }
+  renderVals() {
+    const colors = ['#8FA6C0', '#9DB1C9', '#86A0BC', '#97ABC4', '#8AA2BD', '#A2B5CC'];
+    const favs = [false, false, false, false, true, false];
+    const metas = ['9:41:02 AM · about 3.6 MB', '9:41:03 AM · about 3.5 MB', '9:41:05 AM · about 3.4 MB', '9:41:06 AM · about 3.6 MB', '9:41:09 AM · about 3.4 MB', '9:41:12 AM · about 3.5 MB'];
+    const { i, d } = this.state;
+    const tagOf = (x) => x === 'keep' ? ['Keep', '#1D5FD1'] : x === 'remove' ? ['Remove', '#B4440E'] : ['Not decided', 'rgba(0,0,0,0.55)'];
+    const [tag, tagBg] = tagOf(d[i]);
+    const photos = colors.map((c, k) => ({
+      label: 'Photo ' + (k + 1) + (d[k] ? ', ' + d[k] : ''),
+      dot: d[k] === 'keep' ? '#1D5FD1' : d[k] === 'remove' ? '#B4440E' : '#A1A1A8',
+      style: 'position: relative; height: 64px; border-radius: 8px; padding: 0; cursor: pointer; box-sizing: border-box; background: ' + c + '; border: ' + (k === i ? '3px solid #1C1C1E' : '0'),
+      show: () => this.setState({ i: k })
+    }));
+    const rem = d.filter((x) => x === 'remove').length;
+    const kept = d.filter((x) => x === 'keep').length;
+    const setCur = (v) => { const n = d.slice(); n[i] = v; this.set(n); };
+    return {
+      cur: { color: colors[i], tag, tagBg, fav: favs[i], meta: metas[i] },
+      photos,
+      summary: kept + ' to keep · ' + rem + ' to remove · about ' + (rem * 3.5).toFixed(0) + ' MB',
+      keepBg: d[i] === 'keep' ? '#1D5FD1' : '#FFFFFF', keepFg: d[i] === 'keep' ? '#FFFFFF' : '#1D5FD1',
+      remBg: d[i] === 'remove' ? '#B4440E' : '#FFFFFF', remFg: d[i] === 'remove' ? '#FFFFFF' : '#B4440E',
+      keepCur: () => setCur('keep'),
+      removeCur: () => setCur('remove'),
+      keepOne: () => this.set(d.map((x, k) => k === i ? 'keep' : favs[k] ? x : 'remove')),
+      undo: () => { const h = this.state.hist; if (h.length) this.setState({ d: h[h.length - 1], hist: h.slice(0, -1) }); },
+      undoColor: this.state.hist.length ? '#1D5FD1' : '#A1A1A8'
+    };
+  }
+}
+</script>
+</body>
+</html>
